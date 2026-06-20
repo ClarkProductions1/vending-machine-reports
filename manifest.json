@@ -1,0 +1,16 @@
+{
+  "name": "Machine Reports",
+  "short_name": "Reports",
+  "start_url": "vending-machine-report.html",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "machine-report-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

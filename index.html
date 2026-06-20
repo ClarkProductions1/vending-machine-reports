@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="machine-report-icon.svg" type="image/svg+xml">
+  <title>Machine Reports</title>
+  <style>
+    :root {
+      --ink: #17202c;
+      --muted: #687586;
+      --line: #d9e0ea;
+      --soft: #f5f7fa;
+      --paper: #ffffff;
+      --nav: #101827;
+      --blue: #2563eb;
+      --green: #147a4c;
+      --red: #b42318;
+      --amber: #b7791f;
+      --shadow: 0 16px 42px rgba(17, 24, 39, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #eef2f7;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e7ecf3;
+      color: var(--ink);
+    }
+
+    button.danger {
+      background: #fde8e7;
+      color: var(--red);
+    }
+
+    button.small {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+    }
+
+    .sidebar {
+      padding: 28px;
+      color: #fff;
+      background:
+        linear-gradient(160deg, rgba(37, 99, 235, 0.26), transparent 38%),
+        var(--nav);
+    }
+
+    .sidebar h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .sidebar p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.45;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .metric span {
+      display: block;
+      margin-bottom: 7px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      font-size: 26px;
+    }
+
+    .main {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 22px;
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 0;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .form {
+      display: grid;
+      gap: 15px;
+      padding: 18px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-box {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px dashed #b9c4d4;
+      border-radius: 8px;
+      background: var(--soft);
+    }
+
+    .photo-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .preview {
+      display: none;
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .preview.show {
+      display: block;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 0 11px;
+      background: #eef4ff;
+      color: #1d4ed8;
+      border: 1px solid #c8d8ff;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .message {
+      min-height: 20px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .message.error {
+      color: var(--red);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .search {
+      padding: 0 18px 14px;
+      background: #fbfcfe;
+    }
+
+    .reports {
+      display: grid;
+      gap: 12px;
+      max-height: calc(100vh - 192px);
+      overflow: auto;
+      padding: 16px 18px 18px;
+    }
+
+    .empty {
+      padding: 22px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--soft);
+    }
+
+    .report {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #dbe3ee;
+      border: 1px solid var(--line);
+    }
+
+    .report-body {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .report-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .asset {
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .stamp {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .meta,
+    .issue {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff7e8;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        padding: 22px;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .reports {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .sidebar h1 {
+        font-size: 29px;
+      }
+
+      .summary,
+      .two,
+      .photo-row,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .report {
+        grid-template-columns: 64px 1fr;
+      }
+
+      .thumb {
+        width: 64px;
+        height: 64px;
+      }
+
+      .stamp {
+        white-space: normal;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <h1>Machine Reports</h1>
+      <p>Document vending machine issues with the key details and a photo from the field.</p>
+
+      <section class="summary" aria-label="Report summary">
+        <div class="metric">
+          <span>TOTAL</span>
+          <strong id="totalCount">0</strong>
+        </div>
+        <div class="metric">
+          <span>TODAY</span>
+          <strong id="todayCount">0</strong>
+        </div>
+      </section>
+    </aside>
+
+    <section class="main">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>New Report</h2>
+          <button class="secondary small" type="button" id="nowBtn">Use Now</button>
+        </div>
+
+        <form class="form" id="reportForm">
+          <div class="two">
+            <label>
+              Date
+              <input id="dateInput" type="date" required>
+            </label>
+            <label>
+              Time
+              <input id="timeInput" type="time" required>
+            </label>
+          </div>
+
+          <label>
+            Location
+            <input id="locationInput" type="text" placeholder="Store, building, route, or address" required>
+          </label>
+
+          <div class="two">
+            <label>
+              Asset number
+              <input id="assetInput" type="text" placeholder="Example: VM-1042" required>
+            </label>
+            <label>
+              Status
+              <select id="statusInput">
+                <option>Needs repair</option>
+                <option>Out of stock</option>
+                <option>Out of service</option>
+                <option>Follow up needed</option>
+                <option>Resolved</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            What is wrong?
+            <textarea id="issueInput" placeholder="Describe the problem, product slot, error code, or visible damage." required></textarea>
+          </label>
+
+          <div class="chips" aria-label="Common issue shortcuts">
+            <button class="chip" type="button" data-issue="Machine will not take payment.">Payment issue</button>
+            <button class="chip" type="button" data-issue="Product is stuck or not vending.">Product stuck</button>
+            <button class="chip" type="button" data-issue="Machine is empty or low on product.">Low product</button>
+            <button class="chip" type="button" data-issue="Machine is leaking or damaged.">Damage</button>
+          </div>
+
+          <div class="photo-box">
+            <div class="photo-row">
+              <label>
+                Photo
+                <input id="photoInput" type="file" accept="image/*" capture="environment" required>
+              </label>
+              <button class="secondary" type="button" id="clearPhotoBtn">Clear Photo</button>
+            </div>
+            <img class="preview" id="photoPreview" alt="Selected vending machine issue photo">
+          </div>
+
+          <div class="actions">
+            <button type="submit">Save Report</button>
+            <button class="secondary" type="button" id="clearFormBtn">Clear Form</button>
+          </div>
+          <div class="message" id="message" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Saved Reports</h2>
+          <span class="badge" id="storageBadge">On this device</span>
+        </div>
+        <div class="toolbar">
+          <button class="secondary small" type="button" id="exportCsvBtn">Export CSV</button>
+          <button class="secondary small" type="button" id="exportJsonBtn">Export JSON</button>
+          <button class="secondary small" type="button" id="printBtn">Print</button>
+        </div>
+        <div class="search">
+          <label>
+            Search
+            <input id="searchInput" type="search" placeholder="Asset, location, or issue">
+          </label>
+        </div>
+        <div class="reports" id="reportsList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const reportForm = document.querySelector("#reportForm");
+    const dateInput = document.querySelector("#dateInput");
+    const timeInput = document.querySelector("#timeInput");
+    const locationInput = document.querySelector("#locationInput");
+    const assetInput = document.querySelector("#assetInput");
+    const statusInput = document.querySelector("#statusInput");
+    const issueInput = document.querySelector("#issueInput");
+    const photoInput = document.querySelector("#photoInput");
+    const photoPreview = document.querySelector("#photoPreview");
+    const clearPhotoBtn = document.querySelector("#clearPhotoBtn");
+    const clearFormBtn = document.querySelector("#clearFormBtn");
+    const nowBtn = document.querySelector("#nowBtn");
+    const message = document.querySelector("#message");
+    const reportsList = document.querySelector("#reportsList");
+    const totalCount = document.querySelector("#totalCount");
+    const todayCount = document.querySelector("#todayCount");
+    const searchInput = document.querySelector("#searchInput");
+    const exportCsvBtn = document.querySelector("#exportCsvBtn");
+    const exportJsonBtn = document.querySelector("#exportJsonBtn");
+    const printBtn = document.querySelector("#printBtn");
+
+    const dbName = "vending-machine-reports";
+    let db;
+    let reports = [];
+    let currentPhoto = "";
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(dbName, 1);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          const store = database.createObjectStore("reports", { keyPath: "id" });
+          store.createIndex("createdAt", "createdAt");
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function transaction(mode = "readonly") {
+      return db.transaction("reports", mode).objectStore("reports");
+    }
+
+    function getAllReports() {
+      return new Promise((resolve, reject) => {
+        const request = transaction().getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function putReport(report) {
+      return new Promise((resolve, reject) => {
+        const request = transaction("readwrite").put(report);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function deleteReport(id) {
+      return new Promise((resolve, reject) => {
+        const request = transaction("readwrite").delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function pad(number) {
+      return String(number).padStart(2, "0");
+    }
+
+    function setNow() {
+      const now = new Date();
+      dateInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      timeInput.value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.className = isError ? "message error" : "message";
+      if (text && !isError) {
+        window.setTimeout(() => {
+          if (message.textContent === text) message.textContent = "";
+        }, 2600);
+      }
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeCsv(value) {
+      const text = String(value ?? "");
+      return `"${text.replaceAll('"', '""')}"`;
+    }
+
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function makeId() {
+      return `report-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function filteredReports() {
+      const term = searchInput.value.trim().toLowerCase();
+      if (!term) return reports;
+      return reports.filter((report) => {
+        return [report.asset, report.location, report.issue, report.status]
+          .join(" ")
+          .toLowerCase()
+          .includes(term);
+      });
+    }
+
+    function renderReports() {
+      const visibleReports = filteredReports().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const today = new Date().toISOString().slice(0, 10);
+      totalCount.textContent = reports.length;
+      todayCount.textContent = reports.filter((report) => report.date === today).length;
+      reportsList.replaceChildren();
+
+      if (visibleReports.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = reports.length === 0 ? "No reports saved yet." : "No reports match that search.";
+        reportsList.append(empty);
+        return;
+      }
+
+      visibleReports.forEach((report) => {
+        const card = document.createElement("article");
+        card.className = "report";
+
+        const image = document.createElement("img");
+        image.className = "thumb";
+        image.alt = `Photo for asset ${report.asset}`;
+        image.src = report.photo;
+
+        const body = document.createElement("div");
+        body.className = "report-body";
+
+        const top = document.createElement("div");
+        top.className = "report-top";
+
+        const asset = document.createElement("div");
+        asset.className = "asset";
+        asset.textContent = report.asset;
+
+        const stamp = document.createElement("div");
+        stamp.className = "stamp";
+        stamp.textContent = `${report.date} ${report.time}`;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${report.location} | ${report.status}`;
+
+        const issue = document.createElement("div");
+        issue.className = "issue";
+        issue.textContent = report.issue;
+
+        const actions = document.createElement("div");
+        actions.className = "report-actions";
+
+        const viewButton = document.createElement("button");
+        viewButton.className = "secondary small";
+        viewButton.type = "button";
+        viewButton.textContent = "View Photo";
+        viewButton.addEventListener("click", () => {
+          const photoWindow = window.open();
+          if (!photoWindow) return;
+          photoWindow.document.write(`<img src="${report.photo}" alt="Machine report photo" style="max-width:100%;height:auto;">`);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "danger small";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", async () => {
+          if (!window.confirm("Delete this report from this device?")) return;
+          await deleteReport(report.id);
+          await refreshReports();
+        });
+
+        top.append(asset, stamp);
+        actions.append(viewButton, deleteButton);
+        body.append(top, meta, issue, actions);
+        card.append(image, body);
+        reportsList.append(card);
+      });
+    }
+
+    async function refreshReports() {
+      reports = await getAllReports();
+      renderReports();
+    }
+
+    function clearPhoto() {
+      currentPhoto = "";
+      photoInput.value = "";
+      photoPreview.removeAttribute("src");
+      photoPreview.classList.remove("show");
+    }
+
+    function clearForm() {
+      reportForm.reset();
+      clearPhoto();
+      setNow();
+      showMessage("");
+    }
+
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files[0];
+      if (!file) {
+        clearPhoto();
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        showMessage("Choose an image file.", true);
+        clearPhoto();
+        return;
+      }
+
+      currentPhoto = await fileToDataUrl(file);
+      photoPreview.src = currentPhoto;
+      photoPreview.classList.add("show");
+    });
+
+    document.querySelectorAll("[data-issue]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const addition = button.dataset.issue;
+        issueInput.value = issueInput.value.trim()
+          ? `${issueInput.value.trim()} ${addition}`
+          : addition;
+        issueInput.focus();
+      });
+    });
+
+    reportForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentPhoto) {
+        showMessage("Add a photo before saving.", true);
+        return;
+      }
+
+      const report = {
+        id: makeId(),
+        createdAt: new Date().toISOString(),
+        date: dateInput.value,
+        time: timeInput.value,
+        location: locationInput.value.trim(),
+        asset: assetInput.value.trim(),
+        status: statusInput.value,
+        issue: issueInput.value.trim(),
+        photo: currentPhoto
+      };
+
+      await putReport(report);
+      await refreshReports();
+      clearForm();
+      showMessage("Report saved on this device.");
+    });
+
+    clearPhotoBtn.addEventListener("click", clearPhoto);
+    clearFormBtn.addEventListener("click", clearForm);
+    nowBtn.addEventListener("click", setNow);
+    searchInput.addEventListener("input", renderReports);
+
+    exportCsvBtn.addEventListener("click", () => {
+      const header = ["date", "time", "location", "asset", "status", "issue", "createdAt"];
+      const rows = reports.map((report) => header.map((key) => escapeCsv(report[key])).join(","));
+      downloadText("vending-machine-reports.csv", [header.join(","), ...rows].join("\n"), "text/csv");
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      downloadText("vending-machine-reports.json", JSON.stringify(reports, null, 2), "application/json");
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    async function init() {
+      try {
+        db = await openDb();
+        setNow();
+        await refreshReports();
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("sw.js");
+        }
+      } catch (error) {
+        showMessage("This browser could not open local storage.", true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
